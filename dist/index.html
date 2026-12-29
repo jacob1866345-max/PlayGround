@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#12082f" />
+    <title>DELTARUNE 3D — Fountain of Wishes</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23140a3a'/%3E%3Cpath d='M32 9l7 15 16 2-12 11 3 17-14-8-14 8 3-17L9 26l16-2z' fill='%23ffd76a'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-BaOjy4f7.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-kfOL9P9J.css">
+  </head>
+  <body>
+    <div id="game" aria-label="3D game viewport"></div>
+
+    <!-- ══════════════ MAIN MENU ══════════════ -->
+    <section id="menu" class="menu" aria-label="Main menu">
+      <div class="menu-vignette"></div>
+
+      <div class="menu-brand">
+        <div class="menu-kicker">A PROCEDURAL 3D DARK-WORLD SANDBOX</div>
+        <h1 class="menu-title">
+          <span class="title-top">DELTARUNE</span>
+          <span class="title-bottom"><span class="title-3d">3</span><span class="title-d">D</span></span>
+        </h1>
+        <div class="menu-subtitle">✦ FOUNTAIN OF WISHES ✦</div>
+        <p class="menu-tagline">
+          Wander a neon kingdom of cards and cotton candy, befriend its odd locals, banish rowdy shadows — and
+          build a little wonder of your own.
+        </p>
+        <div class="menu-feature-row">
+          <span>6 districts</span><span>3 heroes</span><span>Build mode</span><span>Original synth score</span>
+        </div>
+      </div>
+
+      <aside class="menu-side">
+        <div class="side-title">CHOOSE YOUR LEADER</div>
+        <div class="hero-select" id="heroSelect">
+          <button class="hero-pick selected" data-hero="kris" type="button">
+            <span class="pick-suit" style="--c: #4d9bff">♥</span>
+            <span class="pick-info">
+              <span class="pick-name">KRIS <em>The Human</em></span>
+              <span class="pick-desc">Balanced blade-fighter. Swift and steady.</span>
+              <span class="pick-stats">
+                <span><i>SPD</i><b style="width: 90%"></b></span>
+                <span><i>PWR</i><b style="width: 68%"></b></span>
+                <span><i>HP</i><b style="width: 80%"></b></span>
+              </span>
+            </span>
+          </button>
+          <button class="hero-pick" data-hero="susie" type="button">
+            <span class="pick-suit" style="--c: #b56be8">♠</span>
+            <span class="pick-info">
+              <span class="pick-name">SUSIE <em>The Brawler</em></span>
+              <span class="pick-desc">Heavy axe swings and the biggest HP pool.</span>
+              <span class="pick-stats">
+                <span><i>SPD</i><b style="width: 76%"></b></span>
+                <span><i>PWR</i><b style="width: 98%"></b></span>
+                <span><i>HP</i><b style="width: 96%"></b></span>
+              </span>
+            </span>
+          </button>
+          <button class="hero-pick" data-hero="ralsei" type="button">
+            <span class="pick-suit" style="--c: #4fce8b">✦</span>
+            <span class="pick-info">
+              <span class="pick-name">RALSEI <em>The Mage</em></span>
+              <span class="pick-desc">Ranged magic bursts that mend the party a little.</span>
+              <span class="pick-stats">
+                <span><i>SPD</i><b style="width: 82%"></b></span>
+                <span><i>PWR</i><b style="width: 58%"></b></span>
+                <span><i>HP</i><b style="width: 68%"></b></span>
+              </span>
+            </span>
+          </button>
+        </div>
+        <button id="startBtn" class="btn huge start-btn" type="button">BEGIN ADVENTURE <span>▶</span></button>
+        <div class="menu-keys">WASD move · Drag to look · E interact · B build · Q swap hero</div>
+      </aside>
+
+      <div class="menu-foot">Procedurally generated with Three.js &amp; WebAudio — every texture, model and note is made in code.</div>
+    </section>
+
+    <!-- ══════════════ HUD ══════════════ -->
+    <div id="hud" class="hud" aria-hidden="true">
+      <!-- top-left -->
+      <div class="hud-tl">
+        <div class="panel hero-card" id="heroCard">
+          <div class="hero-suit" id="heroSuit">♥</div>
+          <div class="hero-main">
+            <div class="hero-name-row"><b id="heroName">KRIS</b><span id="heroTitle">The Human</span></div>
+            <div class="hp-bar"><div class="hp-fill" id="hpFill"></div><span class="hp-text" id="hpText">120 / 120</span></div>
+            <div class="party-pips" id="partyPips"></div>
+          </div>
+        </div>
+        <div class="panel stats-row">
+          <span class="stat-shards" title="Star Shards">✦ <b id="shardsVal">0</b></span>
+          <span title="Shadows banished">☠ <b id="shadowCount">0</b></span>
+          <span title="Creations placed">▣ <b id="buildCount">0</b></span>
+          <span title="Dance combo">♫ <b id="danceCount">0</b></span>
+        </div>
+        <div class="panel quests" id="questPanel">
+          <div class="panel-title">WISH LIST <button id="questToggle" type="button" aria-label="Collapse wish list">–</button></div>
+          <ul id="questList"></ul>
+        </div>
+      </div>
+
+      <!-- top-center -->
+      <div class="hud-tc">
+        <div id="locationBanner" class="location-banner">
+          <div class="location-kicker">NOW ENTERING</div>
+          <div class="location-name" id="locationName">RADIANT PLAZA</div>
+          <div class="location-sub" id="locationSub">Where every path begins</div>
+        </div>
+        <div id="toast" class="toast"></div>
+      </div>
+
+      <!-- top-right -->
+      <div class="hud-tr">
+        <div class="minimap-wrap">
+          <canvas id="minimap" width="320" height="320" aria-label="World map"></canvas>
+          <span class="minimap-n">N</span>
+        </div>
+        <div class="util-row">
+          <button id="btnMusic" class="chip" type="button" title="Toggle music (M)">♪ MUSIC</button>
+          <button id="btnSfx" class="chip" type="button" title="Toggle sound effects (N)">SFX</button>
+          <button id="btnHelp" class="chip" type="button" title="Help / pause (Esc)">?</button>
+        </div>
+      </div>
+
+      <!-- bottom-center prompt -->
+      <div id="prompt" class="prompt hidden" role="button" tabindex="0">
+        <span class="key" id="promptKey">E</span>
+        <span id="promptText">Interact</span>
+      </div>
+
+      <!-- key hints -->
+      <div id="hintBar" class="hint-bar">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>Space</kbd> Jump</span>
+        <span><kbd>Shift</kbd> Dash</span>
+        <span><kbd>F</kbd> Attack</span>
+        <span><kbd>E</kbd> Interact</span>
+        <span><kbd>B</kbd> Build</span>
+        <span><kbd>Q</kbd> Swap</span>
+        <span><kbd>Drag</kbd> Look</span>
+        <span><kbd>Scroll</kbd> Zoom</span>
+      </div>
+
+      <!-- build mode -->
+      <div id="buildPanel" class="build-panel hidden">
+        <div class="build-head">
+          <span class="build-badge">▣ BUILD MODE</span>
+          <span class="build-current" id="buildTypeLabel">Star Block</span>
+          <span class="build-hint">Click ground to place · <kbd>R</kbd>/<kbd>Tab</kbd> cycle · <kbd>C</kbd> colour · <kbd>X</kbd> remove · <kbd>U</kbd> undo · <kbd>B</kbd> exit</span>
+        </div>
+        <div class="build-row">
+          <button id="buildPrev" class="btn tiny" type="button" aria-label="Previous item">◀</button>
+          <div id="buildItems" class="build-items"></div>
+          <button id="buildNext" class="btn tiny" type="button" aria-label="Next item">▶</button>
+          <div class="build-sep"></div>
+          <div id="buildColors" class="build-colors"></div>
+          <div class="build-sep"></div>
+          <button id="buildPlace" class="btn small primary" type="button">PLACE</button>
+          <button id="buildUndo" class="btn small ghost" type="button">UNDO</button>
+          <button id="buildExit" class="btn small ghost" type="button">DONE</button>
+        </div>
+      </div>
+
+      <!-- dialogue -->
+      <div id="dialog" class="dialog hidden" role="button" tabindex="0">
+        <div class="dialog-badge" id="dialogBadge">?</div>
+        <div class="dialog-body">
+          <div class="dialog-speaker" id="dialogSpeaker">NARRATOR</div>
+          <div class="dialog-text" id="dialogText"></div>
+        </div>
+        <div class="dialog-next" id="dialogNext">E / CLICK ▸</div>
+      </div>
+
+      <div id="damageFlash" class="damage-flash"></div>
+
+      <!-- arcade mini-game -->
+      <div id="arcade" class="overlay hidden">
+        <div class="modal arcade-modal">
+          <div class="modal-kicker">NEON ARCADE</div>
+          <h2 id="arcadeTitle">HEART BEAT</h2>
+          <p id="arcadeDesc" class="modal-desc">Stop the marker inside the glowing sweet spot!</p>
+          <div class="arcade-track">
+            <div class="arcade-zone" id="arcadeZone"></div>
+            <div class="arcade-marker" id="arcadeMarker"></div>
+          </div>
+          <div class="arcade-meta">
+            <span>TRIES <b id="arcadeTries">0</b>/3</span>
+            <span>HITS <b id="arcadeHits">0</b></span>
+            <span id="arcadeResult" class="arcade-result"></span>
+          </div>
+          <div class="modal-row">
+            <button id="arcadeStop" class="btn primary" type="button">STOP!</button>
+            <button id="arcadeClose" class="btn ghost" type="button">LEAVE</button>
+          </div>
+          <div class="modal-small">Press <kbd>SPACE</kbd> / <kbd>E</kbd> to stop · <kbd>ESC</kbd> to leave · Each hit pays 3 ✦</div>
+        </div>
+      </div>
+
+      <!-- pause / help -->
+      <div id="pause" class="overlay hidden">
+        <div class="modal pause-modal">
+          <div class="modal-kicker">TAKE A BREATH</div>
+          <h2>PAUSED</h2>
+          <div class="pause-grid">
+            <div class="pause-controls">
+              <h3>CONTROLS</h3>
+              <ul>
+                <li><kbd>W A S D</kbd> / arrows — move</li>
+                <li><kbd>Space</kbd> — jump (bounce pads launch higher!)</li>
+                <li><kbd>Shift</kbd> — dash (brief invulnerability)</li>
+                <li><kbd>F</kbd> — attack nearby shadows</li>
+                <li><kbd>E</kbd> — interact / advance text</li>
+                <li><kbd>Q</kbd> or click a party pip — swap leader</li>
+                <li><kbd>B</kbd> — build mode · <kbd>R</kbd> cycle · <kbd>C</kbd> colour · <kbd>X</kbd> remove · <kbd>U</kbd> undo</li>
+                <li><kbd>Drag</kbd> — orbit camera · <kbd>Scroll</kbd> — zoom</li>
+                <li><kbd>M</kbd> music · <kbd>N</kbd> SFX · <kbd>Esc</kbd> pause</li>
+              </ul>
+            </div>
+            <div class="pause-tips">
+              <h3>FIELD NOTES</h3>
+              <ul>
+                <li>Touch the fountain north of the plaza to overcharge it.</li>
+                <li>Friendly faces have gifts, fortunes and mini-games.</li>
+                <li>Complete wishes on the Wish List for bonus Star Shards.</li>
+                <li>Stand on the neon dance floor and move to build a combo.</li>
+                <li>Star Bouncers in build mode fling you into the sky.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="modal-row">
+            <button id="pauseResume" class="btn primary" type="button">RESUME</button>
+            <button id="pauseMusic" class="btn ghost" type="button">MUSIC: ON</button>
+            <button id="pauseSfx" class="btn ghost" type="button">SFX: ON</button>
+            <button id="pauseHome" class="btn ghost" type="button">RETURN TO PLAZA</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- touch controls -->
+      <div id="touchUI" class="touch-ui" aria-hidden="true">
+        <div id="joyBase" class="joy-base"><div id="joyKnob" class="joy-knob"></div></div>
+        <div class="touch-buttons">
+          <button class="tbtn small" data-act="swap" type="button">Q</button>
+          <button class="tbtn small" data-act="dash" type="button">DASH</button>
+          <button class="tbtn small" data-act="build" type="button">BUILD</button>
+          <button class="tbtn small" data-act="jump" type="button">JUMP</button>
+          <button class="tbtn big attack" data-act="attack" type="button">ATK</button>
+          <button class="tbtn big interact" data-act="interact" type="button">E</button>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
